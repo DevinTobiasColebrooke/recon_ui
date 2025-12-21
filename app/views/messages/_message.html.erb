@@ -1,18 +1,11 @@
 <div class="flex flex-col <%= message.role == 'user' ? 'items-end' : 'items-start' %> group">
   <div class="max-w-3xl <%= message.role == 'user' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-200' %> rounded-2xl px-5 py-4 shadow-sm">
     <% if message.role == 'assistant' %>
-      <div class="prose prose-invert prose-sm max-w-none markdown-content">
+      
+      <!-- CHANGED: Use Stimulus controller instead of inline script -->
+      <div class="prose prose-invert prose-sm max-w-none" data-controller="markdown">
         <%= message.content %>
       </div>
-      <script>
-        (function() {
-          const scripts = document.getElementsByClassName('markdown-content');
-          const last = scripts[scripts.length - 1];
-          if(last && window.marked) {
-            last.innerHTML = window.marked.parse(last.innerText);
-          }
-        })();
-      </script>
 
       <% if message.metadata["logs"].present? %>
         <details class="mt-4 border-t border-slate-700 pt-2">
