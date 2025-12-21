@@ -1,0 +1,39 @@
+<div class="flex flex-col <%= message.role == 'user' ? 'items-end' : 'items-start' %> group">
+  <div class="max-w-3xl <%= message.role == 'user' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-200' %> rounded-2xl px-5 py-4 shadow-sm">
+    <% if message.role == 'assistant' %>
+      <div class="prose prose-invert prose-sm max-w-none markdown-content">
+        <%= message.content %>
+      </div>
+      <script>
+        (function() {
+          const scripts = document.getElementsByClassName('markdown-content');
+          const last = scripts[scripts.length - 1];
+          if(last && window.marked) {
+            last.innerHTML = window.marked.parse(last.innerText);
+          }
+        })();
+      </script>
+
+      <% if message.metadata["logs"].present? %>
+        <details class="mt-4 border-t border-slate-700 pt-2">
+          <summary class="text-xs font-mono text-slate-500 cursor-pointer hover:text-slate-300 select-none">
+            View Research Logs (<%= message.metadata["logs"].size %>)
+          </summary>
+          <div class="mt-2 space-y-1 font-mono text-[10px] text-green-400 bg-slate-950 p-2 rounded max-h-48 overflow-y-auto">
+            <% message.metadata["logs"].each do |log| %>
+              <div class="opacity-80">
+                <span class="text-slate-600">[<%= Time.parse(log["time"]).strftime('%T') rescue '00:00' %>]</span> 
+                <%= log["msg"] %>
+              </div>
+            <% end %>
+          </div>
+        </details>
+      <% end %>
+    <% else %>
+      <div class="whitespace-pre-wrap"><%= message.content %></div>
+    <% end %>
+  </div>
+  <span class="text-[10px] text-slate-600 mt-1 px-2">
+    <%= message.role.humanize %> • <%= message.created_at.strftime("%I:%M %p") %>
+  </span>
+</div>
